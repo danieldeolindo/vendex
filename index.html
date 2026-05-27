@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VendEx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app" style="display:none">
+ 
+  <!-- TOASTS -->
+  <div class="toasts" id="toasts"></div>
+ 
+  <!-- SIDEBAR (tablet/desktop) -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">Vend<span>Ex</span></div>
+    <div class="sidebar-nav">
+      <button class="sidebar-nav-item active" id="snav-inicio" onclick="goTo('inicio',this,'snav')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+        Início
+        <span class="sidebar-badge" id="sbadge-inicio" style="display:none">0</span>
+      </button>
+      <button class="sidebar-nav-item" id="snav-clientes" onclick="goTo('clientes',this,'snav')">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.87"/></svg>
+        Clientes
+      </button>
+      <button class="sidebar-nav-item" id="snav-pipeline" onclick="goTo('pipeline',this,'snav')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>
+        Negócio
+      </button>
+      <button class="sidebar-nav-item" id="snav-alertas" onclick="goTo('alertas',this,'snav')">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        Alertas
+        <span class="sidebar-badge" id="sbadge-alertas" style="display:none">0</span>
+      </button>
+      <button class="sidebar-nav-item" id="snav-perfil" onclick="goTo('perfil',this,'snav')" style="margin-top:auto">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Perfil
+      </button>
+    </div>
+  </div>
+ 
+  <!-- MAIN AREA (tablet/desktop) -->
+  <div class="main-area" id="main-area">
+    <div class="desktop-header" id="desktop-header">
+      <div class="desktop-header-title" id="desktop-header-title">Início</div>
+    </div>
+ 
+  <!-- INSTALL TOPBAR (mobile, acima do header) -->
+  <div class="install-topbar" id="install-topbar">
+    <div class="install-topbar-icon">📲</div>
+    <div class="install-topbar-text">
+      <div class="install-topbar-title">Instale o VendEx</div>
+      <div class="install-topbar-sub">Acesso rápido, funciona offline</div>
+    </div>
+    <button class="install-topbar-btn" onclick="openInstallSheet()">Instalar</button>
+    <button class="install-topbar-close" onclick="dismissInstall()">×</button>
+  </div>
+ 
+  <div class="header">
+    <div class="header-logo">Vend<span>Ex</span></div>
+    <div class="header-right">
+      <button onclick="goTo('perfil')" class="icon-btn" title="Perfil">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      </button>
+    </div>
+  </div>
+ 
+  <!-- CONTENT -->
+  <div class="content">
+ 
+    <!-- INÍCIO -->
+    <div class="page active" id="page-inicio">
+      <div style="padding-top:8px"></div>
+      <div class="hero" id="hero-block" onclick="openStatsModal()"></div>
+      <div id="inicio-birthday"></div>
+      <div class="section-label">⚠️ Alertas ativos</div>
+      <div id="inicio-alerts"></div>
+    </div>
+ 
+    <!-- CLIENTES -->
+    <div class="page" id="page-clientes">
+      <div class="page-title">Clientes</div>
+      <div style="position:relative;margin-bottom:14px">
+        <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="form-input" style="margin:0;padding-left:36px" type="text" placeholder="Buscar cliente..." id="client-search" oninput="renderClients()">
+      </div>
+      <div class="chip-tabs" id="client-chips">
+        <div class="chip active" data-filter="" onclick="setClientFilter('',this)">Todos <span class="chip-count" id="cc-all">0</span></div>
+        <div class="chip" data-filter="Novo" onclick="setClientFilter('Novo',this)">Novo</div>
+        <div class="chip" data-filter="Potencial" onclick="setClientFilter('Potencial',this)">Potencial</div>
+      </div>
+      <button class="btn-full" style="margin-bottom:14px" onclick="openNewClientModal()">+ Novo contato</button>
+      <div id="clients-list"></div>
+    </div>
+ 
+    <!-- NEGÓCIO (pipeline) -->
+    <div class="page" id="page-pipeline">
+      <div class="page-title">Negócio</div>
+      <button class="btn-full" style="margin-bottom:16px" onclick="openNewDealModal()">+ Novo negócio</button>
+      <div id="pipeline-summary" style="margin-bottom:16px"></div>
+      <div id="pipeline-board"></div>
+    </div>
+ 
+    <!-- ALERTAS -->
+    <div class="page" id="page-alertas">
+      <div class="page-title">Alertas</div>
+      <div class="alert-form" id="alert-form-block">
+        <div class="modal-title" style="font-size:15px;margin-bottom:14px">Novo alerta</div>
+        <label class="form-label">Título do alerta</label>
+        <input class="form-input" type="text" id="al-title" placeholder="Ex: Ligar para João amanhã">
+        <div class="form-row">
+          <div>
+            <label class="form-label">Tipo</label>
+            <select class="form-select" id="al-type">
+              <option>⏰ Lembrete</option>
+              <option>📞 Ligação</option>
+              <option>📧 E-mail</option>
+              <option>🤝 Reunião</option>
+              <option>💰 Vencimento</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Data</label>
+            <input class="form-input" type="date" id="al-date" style="margin:0">
+          </div>
+        </div>
+        <label class="form-label">Cliente relacionado</label>
+        <input class="form-input" type="text" id="al-client" list="al-client-list" placeholder="Digite ou selecione um cliente" style="margin-bottom:12px">
+        <datalist id="al-client-list"></datalist>
+        <button class="btn-full" onclick="saveAlert()">Criar alerta</button>
+      </div>
+      <div class="section-label">Seus alertas</div>
+      <div id="alerts-list"></div>
+    </div>
+ 
+    <!-- PERFIL -->
+    <div class="page" id="page-perfil">
+      <div class="profile-header">
+        <div class="profile-avatar-big" id="profile-avatar-big">?</div>
+        <div class="profile-name-big" id="profile-name-big">—</div>
+        <div class="profile-email-big" id="profile-email-big">—</div>
+      </div>
+ 
+      <div class="profile-section-label">Configurações</div>
+      <div class="profile-rows-group">
+        <div class="profile-row" onclick="openChangePass()">
+          <div class="profile-row-icon">🔑</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">Mudar senha</div>
+            <div class="profile-row-sub">Altere sua senha de acesso</div>
+          </div>
+          <div class="profile-row-right">›</div>
+        </div>
+        <div class="profile-row" style="cursor:default">
+          <div class="profile-row-icon">🌙</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">Modo escuro</div>
+            <div class="profile-row-sub">Muda o tema do app</div>
+          </div>
+          <label class="toggle-switch" onclick="event.stopPropagation()">
+            <input type="checkbox" id="dark-toggle" onchange="toggleDark(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+ 
+      <div class="profile-section-label">Conta</div>
+      <div class="profile-rows-group">
+        <div class="profile-row" onclick="authLogout()">
+          <div class="profile-row-icon">🚪</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label" style="color:var(--red)">Sair da conta</div>
+            <div class="profile-row-sub">Encerra sua sessão</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- end content -->
+ 
+  <!-- BOTTOM NAV (mobile only) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-inicio" onclick="goTo('inicio',this,'nav')">
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      Início
+      <span class="nav-badge" id="badge-inicio" style="display:none">0</span>
+    </button>
+    <button class="nav-item" id="nav-clientes" onclick="goTo('clientes',this,'nav')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.87"/></svg>
+      Clientes
+    </button>
+    <div class="nav-new"><button class="nav-new-btn" onclick="openContextualNew()">+</button></div>
+    <button class="nav-item" id="nav-pipeline" onclick="goTo('pipeline',this,'nav')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="5" width="4" height="16" rx="1"/></svg>
+      Negócio
+    </button>
+    <button class="nav-item" id="nav-alertas" onclick="goTo('alertas',this,'nav')">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      Alertas
+      <span class="nav-badge" id="badge-alertas" style="display:none">0</span>
+    </button>
+  </nav>
+ 
+  </div><!-- end main-area -->
+ 
+  <!-- CONTACT SHEET -->
+  <div class="sheet-backdrop" id="contact-sheet" onclick="closeSheet('contact-sheet')">
+    <div class="sheet" onclick="event.stopPropagation()" id="contact-sheet-inner"></div>
+  </div>
+ 
+  <!-- ADD MODAL -->
+  <div class="modal-backdrop" id="add-modal" onclick="closeAdd()">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-title">
+        <span id="modal-title-text">Adicionar</span>
+        <button class="modal-close" onclick="closeAdd()">×</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+ 
+  <!-- STATS FULL MODAL -->
+  <div class="stats-full-backdrop" id="stats-modal" onclick="closeStatsModal()">
+    <div class="stats-full-sheet" onclick="event.stopPropagation()">
+      <div class="stats-full-header">
+        <div class="stats-full-title">📊 Painel de vendas</div>
+        <button class="modal-close" onclick="closeStatsModal()">×</button>
+      </div>
+      <div id="stats-full-content"></div>
+    </div>
+  </div>
+ 
+  <!-- INSTALL DETAIL SHEET (abre ao clicar em "Instalar" na topbar) -->
+  <div class="install-backdrop" id="install-banner">
+    <div class="install-sheet">
+      <div class="install-logo">Vend<span>Ex</span></div>
+      <div class="install-tagline">Instale o app para uma experiência ainda melhor.</div>
+      <div id="install-options"></div>
+      <button class="install-skip" onclick="closeInstallSheet()">Fechar</button>
+    </div>
+  </div>
+ 
+  <!-- CHANGE PASSWORD SHEET -->
+  <div class="chpass-backdrop" id="chpass-backdrop" onclick="closeChangePass()">
+    <div class="chpass-inner" onclick="event.stopPropagation()">
+      <div class="chpass-title">
+        Mudar senha
+        <button class="modal-close" onclick="closeChangePass()">×</button>
+      </div>
+      <label class="form-label">Senha atual</label>
+      <div class="pass-wrap">
+        <input class="form-input" type="password" id="chpass-current" placeholder="Senha atual" style="padding-right:52px;margin-bottom:12px" autocomplete="current-password">
+        <button class="pass-eye" onclick="togglePassVis('chpass-current',this)" type="button">👁</button>
+      </div>
+      <label class="form-label">Nova senha</label>
+      <div class="pass-wrap">
+        <input class="form-input" type="password" id="chpass-new" placeholder="Nova senha (mín. 6 caracteres)" style="padding-right:52px;margin-bottom:8px" autocomplete="new-password">
+        <button class="pass-eye" onclick="togglePassVis('chpass-new',this)" type="button">👁</button>
+      </div>
+      <div class="pass-wrap">
+        <input class="form-input" type="password" id="chpass-new2" placeholder="Confirmar nova senha" style="padding-right:52px;margin-bottom:6px" autocomplete="new-password">
+        <button class="pass-eye" onclick="togglePassVis('chpass-new2',this)" type="button">👁</button>
+      </div>
+      <div id="chpass-error" style="color:var(--red);font-size:12.5px;font-weight:600;margin:4px 0 12px;min-height:18px"></div>
+      <button class="btn-full" onclick="submitChangePass()">Salvar nova senha</button>
+    </div>
+  </div>
+ 
+</div>
+ 
+<script type="module" src="app.js"></script>
+ 
+<!-- LOADING SCREEN -->
+<div id="loading-screen" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999">
+  <div style="text-align:center">
+    <div style="font-size:28px;font-weight:800;letter-spacing:-.5px">Vend<span style="color:var(--text3)">Ex</span></div>
+    <div style="font-size:13px;color:var(--text3);margin-top:8px">Carregando...</div>
+  </div>
+</div>
+ 
+<!-- AUTH SCREEN -->
+</style>
+ 
+<div id="auth-screen" style="display:none;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:9998;padding:24px;overflow-y:auto">
+  <div class="auth-wrap">
+ 
+    <div class="auth-logo">
+      <div class="auth-logo-text">Vend<span style="color:var(--text3)">Ex</span></div>
+      <div class="auth-logo-sub">Feito para vendedores.</div>
+    </div>
+ 
+    <!-- LOGIN -->
+    <div id="auth-mode-login">
+      <div class="auth-step active" id="login-step">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" type="email" id="auth-email" placeholder="seu@email.com" autocomplete="email" style="margin-bottom:12px">
+        <label class="form-label">Senha</label>
+        <div class="pass-wrap" style="margin-bottom:4px">
+          <input class="form-input" type="password" id="auth-pass" placeholder="Sua senha" autocomplete="current-password"
+            style="padding-right:52px;margin-bottom:0"
+            onkeydown="if(event.key==='Enter') authLogin()">
+          <button class="pass-eye" onclick="togglePassVis('auth-pass',this)" type="button">👁</button>
+        </div>
+        <div id="auth-error" style="color:var(--red);font-size:12.5px;font-weight:600;margin:4px 0 4px;min-height:18px"></div>
+        <button class="btn-full" onclick="authLogin()" style="margin-bottom:8px">Entrar</button>
+        <button class="auth-back" onclick="showForgotPass()" style="margin-bottom:4px">Esqueci minha senha</button>
+        <div class="auth-divider"><div class="auth-divider-line"></div><div class="auth-divider-text">ou</div><div class="auth-divider-line"></div></div>
+        <button class="btn-full" onclick="showRegister()" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border)">Criar conta</button>
+      </div>
+
+      <!-- ESQUECI MINHA SENHA -->
+      <div class="auth-step" id="forgot-step">
+        <div class="auth-step-label">Redefinição de senha</div>
+        <input class="auth-big-input" type="email" id="forgot-email"
+          placeholder="seu@email.com" autocomplete="email"
+          onkeydown="if(event.key==='Enter') sendForgotPass()">
+        <div class="auth-hint">Enviaremos um link para redefinir sua senha</div>
+        <div id="forgot-msg" style="color:var(--green);font-size:12.5px;font-weight:600;margin:4px 0 12px;min-height:18px;text-align:center"></div>
+        <div id="forgot-error" style="color:var(--red);font-size:12.5px;font-weight:600;margin:-8px 0 12px;min-height:18px;text-align:center"></div>
+        <button class="btn-full" onclick="sendForgotPass()">Enviar link</button>
+        <button class="auth-back" onclick="showLogin()">← Voltar ao login</button>
+      </div>
+    </div>
+ 
+    <!-- CADASTRO POR ETAPAS -->
+    <div id="auth-mode-register" style="display:none">
+      <div class="auth-dots">
+        <div class="auth-dot active" id="rdot-1"></div>
+        <div class="auth-dot" id="rdot-2"></div>
+        <div class="auth-dot" id="rdot-3"></div>
+      </div>
+ 
+      <!-- Etapa 1: Nome -->
+      <div class="auth-step active" id="reg-step-1">
+        <div class="auth-step-label">Etapa 1 de 3 · Como quer ser chamado?</div>
+        <input class="auth-big-input" type="text" id="reg-name" placeholder="Seu nome"
+          autocomplete="given-name" onkeydown="if(event.key==='Enter') regNext(1)">
+        <div class="auth-hint">Será usado na saudação do app</div>
+        <button class="btn-full" onclick="regNext(1)">Continuar →</button>
+        <button class="auth-back" onclick="showLogin()">← Voltar ao login</button>
+      </div>
+ 
+      <!-- Etapa 2: E-mail -->
+      <div class="auth-step" id="reg-step-2">
+        <div class="auth-step-label">Etapa 2 de 3 · Qual o seu e-mail?</div>
+        <input class="auth-big-input" type="email" id="reg-email" placeholder="seu@email.com"
+          autocomplete="email" onkeydown="if(event.key==='Enter') regNext(2)">
+        <div class="auth-hint">Será usado para entrar no app</div>
+        <button class="btn-full" onclick="regNext(2)">Continuar →</button>
+        <button class="auth-back" onclick="regBack(2)">← Voltar</button>
+      </div>
+ 
+      <!-- Etapa 3: Senha -->
+      <div class="auth-step" id="reg-step-3">
+        <div class="auth-step-label">Etapa 3 de 3 · Crie uma senha</div>
+        <div class="pass-wrap">
+          <input class="form-input" type="password" id="reg-pass" placeholder="Senha (mín. 6 caracteres)"
+            style="padding-right:52px;margin-bottom:8px" autocomplete="new-password">
+          <button class="pass-eye" onclick="togglePassVis('reg-pass',this)" type="button">👁</button>
+        </div>
+        <div class="pass-wrap">
+          <input class="form-input" type="password" id="reg-pass2" placeholder="Confirmar senha"
+            style="padding-right:52px;margin-bottom:4px" autocomplete="new-password"
+            onkeydown="if(event.key==='Enter') authRegister()">
+          <button class="pass-eye" onclick="togglePassVis('reg-pass2',this)" type="button">👁</button>
+        </div>
+        <div id="reg-error" style="color:var(--red);font-size:12.5px;font-weight:600;margin:4px 0 12px;min-height:18px"></div>
+        <button class="btn-full" onclick="authRegister()">Criar conta</button>
+        <button class="auth-back" onclick="regBack(3)">← Voltar</button>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+</body>
+</html>
