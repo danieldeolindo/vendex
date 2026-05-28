@@ -509,7 +509,7 @@ function buildInstallOptions(){
       '<div class="install-option-icon">⚡</div>'+
       '<div><div class="install-option-title">Instalar agora</div>'+
       '<div class="install-option-desc">O VendEx será instalado como app nativo no seu dispositivo.</div>'+
-      '<button class="install-btn" onclick="triggerNativeInstall()">Instalar</button></div></div>';
+      '<button class="install-btn" data-action="pwa-install">Instalar</button></div></div>';
   } else if(platform==='ios'){
     opts='<div class="install-option">'+
       '<div class="install-option-icon">📱</div>'+
@@ -532,6 +532,15 @@ function buildInstallOptions(){
   }
   document.getElementById('install-options').innerHTML=opts;
 }
+// Event delegation para botões de instalação (necessário com type="module")
+document.addEventListener('click', function(e) {
+  var action = e.target && e.target.getAttribute('data-action');
+  if (action === 'pwa-install')      { triggerNativeInstall(); }
+  else if (action === 'open-install') { openInstallSheet(); }
+  else if (action === 'dismiss-install') { dismissInstall(); }
+  else if (action === 'close-install')   { closeInstallSheet(); }
+});
+
 function triggerNativeInstall(){
   if(!_vxDeferredPrompt) return;
   _vxDeferredPrompt.prompt();

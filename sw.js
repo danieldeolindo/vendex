@@ -1,11 +1,13 @@
 // VendEx Service Worker
-const CACHE = 'vendex-v1';
+const CACHE = 'vendex-v2';
 const ASSETS = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
-  '/manifest.json'
+  '/manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png'
 ];
 
 self.addEventListener('install', e => {
@@ -23,8 +25,19 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // Requests de autenticação/Firebase nunca passam pelo cache
+  // Firebase / Google APIs: sempre rede, sem cache
   if (e.request.url.includes('firebase') || e.request.url.includes('googleapis')) return;
+
+  // Assets do app: cache-first (garante funcionamento offline e critério PWA)
+  const url = new URL(e.request.url);
+  if (ASSETS.includes(url.pathname) || url.pathname.startsWith('/icons/')) {
+    e.respondWith(
+      caches.match(e.request).then(cached => cached || fetch(e.request))
+    );
+    return;
+  }
+
+  // Demais requests: network-first com fallback para cache
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );

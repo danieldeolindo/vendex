@@ -66,8 +66,8 @@
       <div class="install-topbar-title">Instale o VendEx</div>
       <div class="install-topbar-sub">Acesso rápido, funciona offline</div>
     </div>
-    <button class="install-topbar-btn" onclick="openInstallSheet()">Instalar</button>
-    <button class="install-topbar-close" onclick="dismissInstall()">×</button>
+    <button class="install-topbar-btn" data-action="open-install">Instalar</button>
+    <button class="install-topbar-close" data-action="dismiss-install">×</button>
   </div>
  
   <div class="header">
@@ -250,7 +250,7 @@
       <div class="install-logo">Vend<span>Ex</span></div>
       <div class="install-tagline">Instale o app para uma experiência ainda melhor.</div>
       <div id="install-options"></div>
-      <button class="install-skip" onclick="closeInstallSheet()">Fechar</button>
+      <button class="install-skip" data-action="close-install">Fechar</button>
     </div>
   </div>
  
