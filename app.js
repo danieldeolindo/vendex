@@ -1,3 +1,31 @@
+// ── PWA: Service Worker + Install Prompt ───────────────────────────────────
+var _vxDeferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js').catch(function(err) {
+      console.warn('SW register failed:', err);
+    });
+  });
+}
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  _vxDeferredPrompt = e;
+  // Mostra a topbar assim que o browser confirma que pode instalar
+  if (!localStorage.getItem('vx_install_dismissed')) {
+    var tb = document.getElementById('install-topbar');
+    if (tb) tb.style.display = 'flex';
+  }
+});
+
+window.addEventListener('appinstalled', function() {
+  _vxDeferredPrompt = null;
+  var tb = document.getElementById('install-topbar');
+  if (tb) tb.style.display = 'none';
+  localStorage.setItem('vx_install_dismissed', '1');
+});
+
 // ── FIREBASE ───────────────────────────────────────────────────────────────
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
@@ -475,7 +503,14 @@ function detectPlatform(){
 function buildInstallOptions(){
   var platform=detectPlatform();
   var opts='';
-  if(platform==='ios'){
+  // Se o browser já capturou o evento nativo (Android/Desktop Chrome/Edge)
+  if(_vxDeferredPrompt){
+    opts='<div class="install-option">'+
+      '<div class="install-option-icon">⚡</div>'+
+      '<div><div class="install-option-title">Instalar agora</div>'+
+      '<div class="install-option-desc">O VendEx será instalado como app nativo no seu dispositivo.</div>'+
+      '<button class="install-btn" onclick="triggerNativeInstall()">Instalar</button></div></div>';
+  } else if(platform==='ios'){
     opts='<div class="install-option">'+
       '<div class="install-option-icon">📱</div>'+
       '<div><div class="install-option-title">Instalar no iPhone / iPad</div>'+
@@ -484,8 +519,7 @@ function buildInstallOptions(){
     opts='<div class="install-option">'+
       '<div class="install-option-icon">🤖</div>'+
       '<div><div class="install-option-title">Instalar no Android</div>'+
-      '<div class="install-option-desc">Toque no menu do Chrome (⋮) e escolha <strong>"Adicionar à tela inicial"</strong>.</div>'+
-      '<button class="install-btn" onclick="toast(\'Abra o menu do Chrome e toque em Adicionar à tela inicial\')">Ver instruções</button></div></div>';
+      '<div class="install-option-desc">Toque no menu do Chrome <strong>⋮</strong> e escolha <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar app"</strong>.</div></div></div>';
   } else {
     opts='<div class="install-option">'+
       '<div class="install-option-icon">🖥️</div>'+
@@ -498,10 +532,28 @@ function buildInstallOptions(){
   }
   document.getElementById('install-options').innerHTML=opts;
 }
+function triggerNativeInstall(){
+  if(!_vxDeferredPrompt) return;
+  _vxDeferredPrompt.prompt();
+  _vxDeferredPrompt.userChoice.then(function(r){
+    _vxDeferredPrompt=null;
+    closeInstallSheet();
+    if(r.outcome==='accepted'){
+      localStorage.setItem('vx_install_dismissed','1');
+      var tb=document.getElementById('install-topbar');
+      if(tb) tb.style.display='none';
+    }
+  });
+}
 function showInstall(){
+  // A topbar só aparece via beforeinstallprompt (nativo) ou na primeira visita mobile sem dismissed
   if(localStorage.getItem('vx_install_dismissed'))return;
-  var tb=document.getElementById('install-topbar');
-  if(tb) tb.style.display='flex';
+  // No iOS nunca há beforeinstallprompt — mostra topbar manual
+  if(detectPlatform()==='ios'){
+    var tb=document.getElementById('install-topbar');
+    if(tb) tb.style.display='flex';
+  }
+  // Android/Desktop: a topbar já é mostrada pelo listener beforeinstallprompt
 }
 function openInstallSheet(){
   buildInstallOptions();
@@ -806,6 +858,7 @@ window.deleteAlert        = deleteAlert;
 window.openStatsModal     = openStatsModal;
 window.closeStatsModal    = closeStatsModal;
 window.openInstallSheet   = openInstallSheet;
+window.triggerNativeInstall = triggerNativeInstall;
 window.closeInstallSheet  = closeInstallSheet;
 window.dismissInstall     = dismissInstall;
 window.openContextualNew  = openContextualNew;
